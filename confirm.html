@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Confirmed | SAMKIDS</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap page" style="max-width:640px" id="m"></main>
+<script src="products.js"></script>
+<script src="app.js"></script>
+<script>
+const o=JSON.parse(localStorage.getItem("samkids_last")||"null");
+if(!o){$("#m").innerHTML='<p class="empty">No order found. <a href="index.html"><u>Go to Home</u></a></p>';}
+else{
+  const msg=`🛍️ *New Order - SAMKIDS*\nOrder ID: ${o.id}\nName: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.addr}\nPayment: ${o.pay}\n\n`+
+    o.items.map(i=>`• ${i.name} x${i.qty} = ${STORE.currency} ${i.price*i.qty}`).join("\n")+
+    `\n\nDelivery: ${STORE.currency} ${o.del}\n*Total: ${STORE.currency} ${o.total}*`;
+  $("#m").innerHTML=`<div class="box" style="text-align:center">
+    <div class="tick">🎉</div>
+    <h1>Thank you, ${o.name}!</h1>
+    <p>Your order <b>${o.id}</b> has been received successfully. Our team will contact you shortly to confirm it.</p></div>
+    <div class="box"><h2>Order Summary</h2>
+    ${o.items.map(i=>`<div class="total"><span>${i.name} × ${i.qty}</span><span>${money(i.price*i.qty)}</span></div>`).join("")}
+    <div class="total"><span>Delivery</span><span>${o.del?money(o.del):"Free"}</span></div>
+    <div class="total g"><span>Total</span><span>${money(o.total)}</span></div>
+    <p style="margin-top:10px">Payment: ${o.pay}<br>Address: ${o.addr}</p></div>
+    <div class="box" style="text-align:center"><p>To speed up your order, send the details to us on WhatsApp 👇</p><br>
+    <a class="btn" style="background:#25d366" target="_blank" href="https://wa.me/${STORE.phone}?text=${encodeURIComponent(msg)}">💬 Send Order on WhatsApp</a>
+    <br><br><a class="btn alt" href="index.html">Continue Shopping</a></div>`;
+}
+</script>
+</body>
+</html>

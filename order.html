@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout | SAMKIDS</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap page">
+  <h1>🛒 Your Cart</h1>
+  <div class="box" id="cartBox"></div>
+  <form class="box" id="form">
+    <h2>Delivery Details</h2>
+    <label>Full Name</label><input id="name" required placeholder="Your full name">
+    <label>Phone Number</label><input id="phone" required type="tel" pattern="03[0-9]{9}" placeholder="03XXXXXXXXX">
+    <label>Complete Address</label><textarea id="addr" rows="3" required placeholder="House number, street, area, city"></textarea>
+    <label>Postal Code (optional)</label><input id="zip" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="e.g. 40100">
+    <label>Payment Method</label>
+    <select id="pay" required>
+      <option>Cash on Delivery</option>
+      <option>JazzCash</option>
+      <option>EasyPaisa</option>
+      <option>Bank Transfer</option>
+    </select>
+    <label><input type="checkbox" id="agree" required style="width:auto"> I agree to the <a href="terms.html" target="_blank"><u>Terms & Conditions</u></a></label>
+    <br><button class="btn" style="width:100%" type="submit">✅ Confirm Order</button>
+  </form>
+</main>
+<script src="products.js"></script>
+<script src="app.js"></script>
+<script>
+function calc(){
+  const c=getCart(); const sub=c.reduce((a,i)=>a+finalPrice(byId(i.id))*i.qty,0);
+  const del=(sub===0||sub>=STORE.freeDeliveryAbove)?0:STORE.deliveryFee;
+  return {c,sub,del,total:sub+del};
+}
+function draw(){
+  const {c,sub,del,total}=calc();
+  if(!c.length){$("#cartBox").innerHTML='<p class="empty">Your cart is empty. <a href="index.html"><u>Start shopping</u></a></p>';$("#form").style.display="none";return;}
+  $("#cartBox").innerHTML=c.map(i=>{const p=byId(i.id);return `<div class="row"><img src="${p.images[0]}" alt=""><div class="n"><b>${p.name}</b><br>${money(finalPrice(p))}</div>
+    <div class="qty"><button data-q="-1" data-id="${p.id}">−</button><b>${i.qty}</b><button data-q="1" data-id="${p.id}">+</button></div>
+    <button class="icon-btn" data-rm="${p.id}" style="width:34px;height:34px;font-size:1rem">🗑</button></div>`}).join("")+
+  `<div class="total"><span>Subtotal</span><span>${money(sub)}</span></div>
+   <div class="total"><span>Delivery</span><span>${del?money(del):"Free 🎉"}</span></div>
+   <div class="total g"><span>Total</span><span>${money(total)}</span></div>`;
+}
+document.addEventListener("click",e=>{
+  const q=e.target.closest("[data-q]"),r=e.target.closest("[data-rm]");
+  let c=getCart();
+  if(q){const f=c.find(i=>i.id==q.dataset.id);f.qty+=+q.dataset.q;if(f.qty<1)f.qty=1;setCart(c);draw();}
+  if(r){c=c.filter(i=>i.id!=r.dataset.rm);setCart(c);draw();}
+});
+$("#form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {c,sub,del,total}=calc();
+  const order={id:"SK"+Date.now().toString().slice(-7),date:new Date().toLocaleString("en-PK"),
+    name:$("#name").value.trim(),phone:$("#phone").value.trim(),addr:$("#addr").value.trim(),zip:$("#zip").value.trim(),pay:$("#pay").value,
+    items:c.map(i=>{const p=byId(i.id);return {name:p.name,qty:i.qty,price:finalPrice(p)}}),sub,del,total};
+  localStorage.setItem("samkids_last",JSON.stringify(order));
+  if(STORE.formspree){ try{ await fetch("https://formspree.io/f/"+STORE.formspree,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({_subject:"New Order "+order.id,order_id:order.id,name:order.name,phone:order.phone,address:order.addr,postal_code:order.zip||"Not provided",payment:order.pay,
+    items:order.items.map(i=>`${i.name} x${i.qty} = ${i.price*i.qty}`).join(" | "),total:order.total})}); }catch(_){} }
+  setCart([]); location.href="confirm.html";
+});
+draw();
+</script>
+</body>
+</html>

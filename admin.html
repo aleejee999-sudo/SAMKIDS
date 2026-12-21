@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner Panel</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap page" style="max-width:640px">
+  <h1>🔐 Add New Item</h1>
+  <form class="box" id="f">
+    <label>Category</label><select id="cat"></select>
+    <label>Item Name</label><input id="nm" required>
+    <label>Original Price (Rs.)</label><input id="pr" type="number" required>
+    <label>Sale Price (leave empty if there is no discount)</label><input id="sp" type="number">
+    <label>Badge</label><select id="bd"><option value="">None</option><option>NEW</option></select>
+    <label>Stock</label><select id="st"><option value="true">In Stock</option><option value="false">Out of Stock</option></select>
+    <label>Photo 1 (file path inside the images folder, e.g. images/frock1.jpg)</label><input id="i1" required>
+    <label>Photo 2 (optional)</label><input id="i2">
+    <label>Photo 3 (optional)</label><input id="i3">
+    <label>Description</label><textarea id="ds" rows="3"></textarea>
+    <br><button class="btn" type="submit">Generate Code</button>
+  </form>
+  <div class="box" id="out" style="display:none">
+    <b>Copy this code and paste it inside PRODUCTS in products.js, after the last item:</b>
+    <textarea id="code" rows="8" readonly></textarea><br>
+    <button class="btn alt" id="cp">Copy</button>
+  </div>
+</main>
+<script src="products.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+$("#cat").innerHTML=CATEGORIES.map(c=>`<option value="${c.slug}">${c.name}</option>`).join("");
+$("#f").onsubmit=e=>{
+  e.preventDefault();
+  const imgs=[$("#i1").value,$("#i2").value,$("#i3").value].map(s=>s.trim()).filter(Boolean);
+  const id=Math.max(0,...PRODUCTS.map(p=>p.id))+1;
+  const line=`  { id:${id}, cat:"${$("#cat").value}", name:${JSON.stringify($("#nm").value)}, price:${+$("#pr").value}, salePrice:${+$("#sp").value||0}, badge:"${$("#bd").value}", inStock:${$("#st").value},\n    images:${JSON.stringify(imgs)},\n    desc:${JSON.stringify($("#ds").value)} },`;
+  $("#code").value=line; $("#out").style.display="block";
+};
+$("#cp").onclick=()=>{$("#code").select();document.execCommand("copy");alert("Copied!")};
+</script>
+</body>
+</html>
