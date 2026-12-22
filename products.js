@@ -45,7 +45,7 @@ const PRODUCTS = [
     images:["images/3suit-packet-zero.webp","images/3-suit-packet-zero2.webp"],
     desc:"Made from soft, warm fleece, the AYRA Newborn 3-Suit Set is ideal for everyday wear and colder weather. This baby fleece suit pack of 3 includes three patterned suits in mint blue, pastel pink, and cream, each paired with a matching cap. Easy snap-button fronts and gentle fabric keep newborns comfortable a practical choice for home wear or a newborn gift set." },
       { id:8, cat:"baby-girls", name:"SamKids Baby Girl Luxury Striped Velvet & Fur Winter 2-Piece Suit – Warm Frock & Trouser Set (Sizes S, M, L | Age 1–5 Years)", price:1895, salePrice:1395, badge:"", inStock:true,
-    images:["images/1797924973888.webp","images/1797925351619(1).webp","images/1797925384260.webp"],
+    images:["images/1797924973888.webp","images/1797925351619.webp","images/1797925384260.webp"],
     sizes:["size","S.M.L","1year to 5 year"],
     colors:["Brown","Black","Red",],
     highlights:["Care Instructions Gentle hand wash or machine wash on a delicate cold cycle.  Do not bleach.  Dry in shade to preserve the softness of the fur and velvet."],
