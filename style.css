@@ -149,3 +149,13 @@ footer a{display:block;padding:3px 0}
   #wa{width:52px;height:52px;font-size:1.6rem;right:12px;bottom:12px}
 }
 footer .logo{font-size:2rem;margin-bottom:6px}
+/* ===== Sizes, highlights, features ===== */
+.sz{font-size:.8rem;color:#6b7b7b;font-weight:700}
+.lbl{font-weight:800;margin:14px 0 6px;color:var(--mint-d)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:2px solid var(--mint);background:#fff;border-radius:20px;padding:6px 14px;font-family:inherit;font-weight:800;cursor:pointer}
+.chip.on{background:var(--mint-d);border-color:var(--mint-d);color:#fff}
+.tag{background:var(--butter);border-radius:20px;padding:3px 12px;font-size:.8rem;font-weight:800;color:#7a6a1e}
+.feat{margin:4px 0 0 20px}
+.feat li{margin-bottom:3px}
+@media(max-width:640px){.sz{font-size:.72rem}.chip{padding:5px 11px;font-size:.85rem}}

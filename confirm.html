@@ -16,21 +16,47 @@
 const o=JSON.parse(localStorage.getItem("samkids_last")||"null");
 if(!o){$("#m").innerHTML='<p class="empty">No order found. <a href="index.html"><u>Go to Home</u></a></p>';}
 else{
-  const msg=`🛍️ *New Order - SAMKIDS*\nOrder ID: ${o.id}\nName: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.addr}\nPayment: ${o.pay}\n\n`+
-    o.items.map(i=>`• ${i.name} x${i.qty} = ${STORE.currency} ${i.price*i.qty}`).join("\n")+
-    `\n\nDelivery: ${STORE.currency} ${o.del}\n*Total: ${STORE.currency} ${o.total}*`;
+  const opts=i=>[i.size?`Size: ${i.size}`:"",i.color?`Colour: ${i.color}`:""].filter(Boolean).join(", ");
+  const lines=[
+    "NEW ORDER - SAMKIDS",
+    "Order ID: "+o.id,
+    "Name: "+o.name,
+    "Phone: "+o.phone,
+    "Address: "+o.addr,
+    o.zip?"Postal Code: "+o.zip:"",
+    "Payment: "+o.pay,
+    "",
+    "ITEMS:"
+  ];
+  o.items.forEach((i,n)=>{
+    lines.push((n+1)+". "+i.name);
+    if(opts(i)) lines.push("   "+opts(i));
+    lines.push("   Qty: "+i.qty+"  |  "+STORE.currency+" "+(i.price*i.qty));
+  });
+  lines.push("","Delivery: "+STORE.currency+" "+o.del,"TOTAL: "+STORE.currency+" "+o.total);
+  const msg=lines.filter((l,idx)=>l!==""||lines[idx-1]!=="").filter(l=>l!==undefined).join("\n").replace(/\n{3,}/g,"\n\n");
+  const waLink="https://api.whatsapp.com/send?phone="+STORE.phone+"&text="+encodeURIComponent(msg);
+
   $("#m").innerHTML=`<div class="box" style="text-align:center">
     <div class="tick">🎉</div>
     <h1>Thank you, ${o.name}!</h1>
     <p>Your order <b>${o.id}</b> has been received successfully. Our team will contact you shortly to confirm it.</p></div>
     <div class="box"><h2>Order Summary</h2>
-    ${o.items.map(i=>`<div class="total"><span>${i.name} × ${i.qty}</span><span>${money(i.price*i.qty)}</span></div>`).join("")}
+    ${o.items.map(i=>`<div class="total"><span>${i.name}${opts(i)?`<br><small>${opts(i)}</small>`:""}<br><small>Qty: ${i.qty}</small></span><span>${money(i.price*i.qty)}</span></div>`).join("")}
     <div class="total"><span>Delivery</span><span>${o.del?money(o.del):"Free"}</span></div>
     <div class="total g"><span>Total</span><span>${money(o.total)}</span></div>
-    <p style="margin-top:10px">Payment: ${o.pay}<br>Address: ${o.addr}</p></div>
-    <div class="box" style="text-align:center"><p>To speed up your order, send the details to us on WhatsApp 👇</p><br>
-    <a class="btn" style="background:#25d366" target="_blank" href="https://wa.me/${STORE.phone}?text=${encodeURIComponent(msg)}">💬 Send Order on WhatsApp</a>
+    <p style="margin-top:10px">Payment: ${o.pay}<br>Address: ${o.addr}${o.zip?`<br>Postal Code: ${o.zip}`:""}</p></div>
+    <div class="box" style="text-align:center"><p><b>Final step:</b> tap the button below to send your order details to us on WhatsApp. This helps us confirm and deliver your order faster.</p><br>
+    <a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="${waLink}">💬 Send Order on WhatsApp</a>
+    <br><br><button class="btn alt" id="copyBtn" type="button">📋 Copy Order Details</button>
+    <p style="margin-top:14px;font-size:.85rem">This is the message that will be sent:</p>
+    <textarea id="preview" rows="10" readonly style="font-size:.85rem;margin-top:6px"></textarea>
     <br><br><a class="btn alt" href="index.html">Continue Shopping</a></div>`;
+  $("#preview").value=msg;
+  $("#copyBtn").onclick=async()=>{
+    try{await navigator.clipboard.writeText(msg);}catch(_){$("#preview").select();document.execCommand("copy");}
+    toast("Order details copied ✅");
+  };
 }
 </script>
 </body>

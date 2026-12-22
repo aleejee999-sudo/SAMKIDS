@@ -32,17 +32,22 @@
 <script src="products.js"></script>
 <script src="app.js"></script>
 <script>
+const same=(i,id,sz,co)=>i.id==id&&(i.size||"")===sz&&(i.color||"")===co;
 function calc(){
-  const c=getCart(); const sub=c.reduce((a,i)=>a+finalPrice(byId(i.id))*i.qty,0);
+  const c=getCart().filter(i=>byId(i.id));
+  const sub=c.reduce((a,i)=>a+finalPrice(byId(i.id))*i.qty,0);
   const del=(sub===0||sub>=STORE.freeDeliveryAbove)?0:STORE.deliveryFee;
   return {c,sub,del,total:sub+del};
 }
 function draw(){
   const {c,sub,del,total}=calc();
   if(!c.length){$("#cartBox").innerHTML='<p class="empty">Your cart is empty. <a href="index.html"><u>Start shopping</u></a></p>';$("#form").style.display="none";return;}
-  $("#cartBox").innerHTML=c.map(i=>{const p=byId(i.id);return `<div class="row"><img src="${p.images[0]}" alt=""><div class="n"><b>${p.name}</b><br>${money(finalPrice(p))}</div>
-    <div class="qty"><button data-q="-1" data-id="${p.id}">−</button><b>${i.qty}</b><button data-q="1" data-id="${p.id}">+</button></div>
-    <button class="icon-btn" data-rm="${p.id}" style="width:34px;height:34px;font-size:1rem">🗑</button></div>`}).join("")+
+  $("#cartBox").innerHTML=c.map(i=>{
+    const p=byId(i.id),sz=i.size||"",co=i.color||"";
+    const opts=[sz?`Size: ${sz}`:"",co?`Colour: ${co}`:""].filter(Boolean).join(" | ");
+    return `<div class="row"><img src="${p.images[0]}" alt=""><div class="n"><b>${p.name}</b>${opts?`<br><small>${opts}</small>`:""}<br>${money(finalPrice(p))}</div>
+    <div class="qty"><button data-q="-1" data-id="${p.id}" data-sz="${sz}" data-co="${co}">−</button><b>${i.qty}</b><button data-q="1" data-id="${p.id}" data-sz="${sz}" data-co="${co}">+</button></div>
+    <button class="icon-btn" data-rm="${p.id}" data-sz="${sz}" data-co="${co}" style="width:34px;height:34px;font-size:1rem">🗑</button></div>`}).join("")+
   `<div class="total"><span>Subtotal</span><span>${money(sub)}</span></div>
    <div class="total"><span>Delivery</span><span>${del?money(del):"Free 🎉"}</span></div>
    <div class="total g"><span>Total</span><span>${money(total)}</span></div>`;
@@ -50,19 +55,19 @@ function draw(){
 document.addEventListener("click",e=>{
   const q=e.target.closest("[data-q]"),r=e.target.closest("[data-rm]");
   let c=getCart();
-  if(q){const f=c.find(i=>i.id==q.dataset.id);f.qty+=+q.dataset.q;if(f.qty<1)f.qty=1;setCart(c);draw();}
-  if(r){c=c.filter(i=>i.id!=r.dataset.rm);setCart(c);draw();}
+  if(q){const f=c.find(i=>same(i,q.dataset.id,q.dataset.sz,q.dataset.co));if(f){f.qty+=+q.dataset.q;if(f.qty<1)f.qty=1;}setCart(c);draw();}
+  if(r){c=c.filter(i=>!same(i,r.dataset.rm,r.dataset.sz,r.dataset.co));setCart(c);draw();}
 });
 $("#form").addEventListener("submit",async e=>{
   e.preventDefault();
   const {c,sub,del,total}=calc();
   const order={id:"SK"+Date.now().toString().slice(-7),date:new Date().toLocaleString("en-PK"),
     name:$("#name").value.trim(),phone:$("#phone").value.trim(),addr:$("#addr").value.trim(),zip:$("#zip").value.trim(),pay:$("#pay").value,
-    items:c.map(i=>{const p=byId(i.id);return {name:p.name,qty:i.qty,price:finalPrice(p)}}),sub,del,total};
+    items:c.map(i=>{const p=byId(i.id);return {name:p.name,size:i.size||"",color:i.color||"",qty:i.qty,price:finalPrice(p)}}),sub,del,total};
   localStorage.setItem("samkids_last",JSON.stringify(order));
   if(STORE.formspree){ try{ await fetch("https://formspree.io/f/"+STORE.formspree,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
     body:JSON.stringify({_subject:"New Order "+order.id,order_id:order.id,name:order.name,phone:order.phone,address:order.addr,postal_code:order.zip||"Not provided",payment:order.pay,
-    items:order.items.map(i=>`${i.name} x${i.qty} = ${i.price*i.qty}`).join(" | "),total:order.total})}); }catch(_){} }
+    items:order.items.map(i=>`${i.name}${i.size?` (Size: ${i.size})`:""}${i.color?` (Colour: ${i.color})`:""} x${i.qty} = ${i.price*i.qty}`).join(" | "),total:order.total})}); }catch(_){} }
   setCart([]); location.href="confirm.html";
 });
 draw();
